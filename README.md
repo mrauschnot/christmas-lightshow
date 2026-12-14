@@ -2,7 +2,7 @@
 
 Visitors pick songs in a web jukebox. An admin uploads MP3s, edits light patterns and maps up to eight channels to outdoor lights. One computer at the house plays the music and controls one to four **Kasa EP40** plugs over the LAN.
 
-- **Intrastack** hosts the web app (`public/`), Worker (`worker.mjs`), show data and queue (D1), and audio (R2). A new deployment starts with an empty library.
+- **[Intrastack](https://intrastack.ai)** hosts the web app (`public/`), Worker (`worker.mjs`), show data and queue (D1), and audio (R2). A new deployment starts with an empty library.
 - **The player computer** runs `server.py` on `127.0.0.1:8788`. The Intrastack CLI connects the deployed app to that private API. Leave the computer awake and the connection running during the show. No router port forwarding is needed.
 - **Just trying it out?** Follow steps 1 and 2, then use **Design → Browser** in step 5. You can skip the hardware and tunnel. For a completely local UI, see [Development](#development).
 
