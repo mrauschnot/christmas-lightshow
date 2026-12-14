@@ -1,0 +1,40 @@
+{
+  "app": "lightshow-design-ux",
+  "name": "Santa's Jukebox",
+  "local": {
+    "command": "bash run-live.sh",
+    "port": 8788
+  },
+  "mainModule": "worker.mjs",
+  "compatibilityDate": "2026-11-28",
+  "bindings": [
+    {
+      "type": "d1",
+      "name": "DB"
+    },
+    {
+      "type": "r2",
+      "name": "STORAGE"
+    },
+    {
+      "type": "assets",
+      "name": "ASSETS"
+    }
+  ],
+  "migrations": "migrations",
+  "assets": "public",
+  "secrets": [
+    {
+      "name": "LAPTOP_WEBHOOK_SECRET",
+      "description": "HMAC secret for the local lightshow player POST /__intrastack/webhooks/playback (same value as LIGHTSHOW_WEBHOOK_SECRET on the laptop)",
+      "required": false
+    }
+  ],
+  "thumbnail": "assets/thumbnail.png",
+  "sharePreview": {
+    "title": "Santa\u2019s Jukebox",
+    "description": "Pick a carol. Watch the house light up. Choose your favorite holiday songs and make the Christmas lights dance.",
+    "color": "#8B1025",
+    "image": "assets/share-preview.png"
+  }
+}

@@ -1,0 +1,23 @@
+# Local credentials and machine settings, including nested files and backups
+.env*
+*.env
+*.env.*
+.dev.vars*
+*.pem
+*.key
+.lightshow-hosts
+.intrastack/
+.wrangler/
+.agents/
+.codex/
+.cursor/
+.venv/
+.cache/
+__pycache__/
+*.pyc
+node_modules/
+output/
+*.mp3
+.DS_Store
+.preview-config.json
+.preview-migrations/

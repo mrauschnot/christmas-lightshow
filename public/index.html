@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Santa's Jukebox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23c41e3a'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f0b429'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%231a0f12'/%3E%3Cpath d='M16 2v4M16 26v4M2 16h4M26 16h4' stroke='%23f6f1e6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body class="is-checking-lights">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="shell">
+      <header class="topbar">
+        <div class="string-lights" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="brand-row">
+          <div class="brand">
+            <h1>Santa's Jukebox</h1>
+            <p class="tagline">Pick a carol. Watch the house light up.</p>
+          </div>
+          <p id="local-status" class="local-status is-checking" role="status" aria-live="polite">
+            <i class="dot" aria-hidden="true"></i>
+            <span id="local-status-label">Checking lights…</span>
+          </p>
+        </div>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-menu"><span></span><span></span><span></span></button>
+        <nav id="main-menu" class="topnav" aria-label="Views" hidden>
+          <button id="view-jukebox" type="button" class="tab active" aria-pressed="true">Jukebox</button>
+          <button id="view-library" type="button" class="tab" aria-pressed="false">Library</button>
+          <button id="view-design" type="button" class="tab" aria-pressed="false" hidden>Design</button>
+          <button id="view-history" type="button" class="tab" aria-pressed="false" hidden>Play history</button>
+          <button id="view-map" type="button" class="tab" aria-pressed="false" hidden>Map lights</button>
+          <button id="sign-in" type="button" data-intrastack-login hidden>Sign in</button>
+          <span id="session-label" class="session-label" hidden></span>
+        </nav>
+      </header>
+
+      <div id="live-banner" class="live-banner" hidden>
+        <button id="listen-live" type="button"><span class="live-indicator" aria-hidden="true"></span><span id="live-banner-label">Click to listen live</span><span aria-hidden="true">♫</span></button>
+      </div>
+      <section id="jukebox-view" class="jukebox">
+        <main class="queue-panel">
+          <aside class="radio-banner" aria-label="Listen on your radio">
+            <p>Tune Your Radio to <strong>FM 102.1</strong></p>
+            <span>Hear the music as you watch the lights.</span>
+          </aside>
+          <div id="soundtrack-head" class="panel-head"><div><p class="eyebrow">THE HOUSE IS YOUR JUKEBOX</p><h2>Tonight’s soundtrack</h2></div></div>
+          <p class="hint">Pick a song from the library. We’ll make the lights dance.</p>
+          <div id="auto-shuffle-controls" class="auto-shuffle-controls" hidden>
+            <button id="auto-shuffle-toggle" type="button" class="ghost" aria-pressed="true" aria-describedby="auto-shuffle-hint">Auto-shuffle: On</button>
+            <p id="auto-shuffle-hint" class="hint">Plays library songs when the queue is empty.</p>
+          </div>
+          <p class="queue-label">Now playing</p>
+          <div id="now-playing" class="now-playing empty"><span>Nothing on the porch yet.</span><button id="browse-library" type="button">Browse songs</button></div>
+          <div class="panel-head queue-heading"><h3>Up next <span id="queue-count" class="count"></span></h3><button id="refresh-queue" type="button" class="ghost">Refresh</button></div>
+          <ul id="queue-list"></ul>
+          <button id="expand-queue" type="button" class="expand-queue" aria-expanded="false" aria-controls="queue-list" hidden>Show full queue</button>
+        </main>
+      </section>
+      <section id="library-view" class="catalog" hidden>
+        <div class="panel-head"><div><p class="eyebrow">FIND YOUR NEXT FAVORITE</p><h2>Song library</h2></div></div>
+        <p class="hint">Pick a song to play it now, or add it when something is already on the porch.</p>
+        <div class="catalog-head"><label class="search-label" for="catalog-search">Find a song</label><input id="catalog-search" type="search" placeholder="Search songs or artists" autocomplete="off" /></div>
+        <ul id="catalog-list"></ul>
+      </section>
+      <p id="jukebox-status" class="status jukebox-status" role="status" aria-live="polite"></p>
+
+      <section id="history-view" class="history-panel" hidden aria-labelledby="history-heading">
+        <div class="panel-head"><div><p class="eyebrow">ON THE PORCH</p><h2 id="history-heading">Play history</h2></div><button id="history-refresh" type="button" class="ghost">Refresh</button></div>
+        <p class="hint">Each play is counted when music starts on the house player, including songs skipped later. Automatic shuffle is listed separately from guest requests. History begins after the player and app are updated.</p>
+        <div class="history-filters"><label>Period<select id="history-period"><option value="24h">Last 24 hours</option><option value="week">Last week (7 days)</option><option value="month">Last month (30 days)</option><option value="all">All time</option></select></label><label>Song<select id="history-song"><option value="">All songs</option></select></label></div>
+        <p id="history-status" class="status" role="status" aria-live="polite"></p>
+        <div id="history-results" hidden>
+          <p class="history-total"><strong id="history-total">0</strong> songs played</p>
+          <p id="history-range" class="hint"></p>
+          <h3>Plays by song</h3><div class="history-scroll"><table class="history-table"><thead><tr><th>Song / artist</th><th>Total</th><th>Guest</th><th>Signed in</th><th>Auto-shuffle</th><th>Other playback</th></tr></thead><tbody id="history-breakdown"></tbody></table></div>
+          <h3>Every play</h3><p class="hint">Newest first. Times shown in your local time zone.</p>
+          <div class="history-scroll"><table class="history-table"><thead><tr><th>Played at</th><th>Song / artist</th><th>Requested by</th></tr></thead><tbody id="history-entries"></tbody></table></div>
+          <button id="history-more" type="button" class="ghost" hidden>Load older plays</button>
+        </div>
+      </section>
+
+      <section id="map-view" class="map-lights" hidden>
+        <div class="map-panel">
+          <div class="panel-head">
+            <h2>Map lights</h2>
+            <div class="map-actions">
+              <button id="map-all-on" type="button" class="ghost">All on</button>
+              <button id="map-all-off" type="button" class="ghost">All off</button>
+            </div>
+          </div>
+          <p class="hint">Flip each switch to see which porch light is that channel. Choose the outlet it is plugged into. Needs the laptop connected.</p>
+          <p class="hint">All on and All off stop music and hold the lights until playback starts again. <a href="/__intrastack/admin#automations">Set up automations</a> to schedule either action. The laptop must be connected when they run.</p>
+          <p class="hint">Sync test plays a one-second beep on the laptop and powers that channel with your saved timing. The light should stay on for the whole beep. If it goes off early, raise Audio delay. If it comes on late, raise that light's turn-on lag. Set Audio delay first. Save timing changes before testing again. The test stops music and leaves the lights off.</p>
+          <ul id="map-toggles" class="map-toggles" aria-label="Per-channel light toggles"></ul>
+          <p id="map-status" class="status" role="status"></p>
+          <form id="timing-form" class="timing-settings">
+            <h3>Timing for all songs</h3>
+            <p class="hint">Calibrate the hardware once for the whole library. Audio delay lines every light up with the speaker. Turn-on lag is how long each light takes to become visible, so power starts early and the light comes on with the music. Save changes to apply them the next time playback starts.</p>
+            <fieldset id="timing-controls" class="timing-controls" disabled>
+              <div class="offsets">
+                <label>
+                  <span>Audio delay <strong id="audio-delay-readout">on the beat</strong></span>
+                  <input id="audio-delay" type="range" min="-2000" max="2000" step="10" value="0" />
+                  <span class="scale"><span>Earlier</span><span>Later</span></span>
+                </label>
+              </div>
+
+              <fieldset class="channel-offsets">
+                <legend>Turn-on lag</legend>
+                <label>
+                  <span><i class="swatch"></i>1 <strong data-channel-readout="0">instant</strong></span>
+                  <input data-channel-offset="0" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 1 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>2 <strong data-channel-readout="1">instant</strong></span>
+                  <input data-channel-offset="1" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 2 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>3 <strong data-channel-readout="2">instant</strong></span>
+                  <input data-channel-offset="2" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 3 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>4 <strong data-channel-readout="3">instant</strong></span>
+                  <input data-channel-offset="3" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 4 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>5 <strong data-channel-readout="4">instant</strong></span>
+                  <input data-channel-offset="4" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 5 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>6 <strong data-channel-readout="5">instant</strong></span>
+                  <input data-channel-offset="5" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 6 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>7 <strong data-channel-readout="6">instant</strong></span>
+                  <input data-channel-offset="6" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 7 turn-on lag" />
+                </label>
+                <label>
+                  <span><i class="swatch"></i>8 <strong data-channel-readout="7">instant</strong></span>
+                  <input data-channel-offset="7" type="range" min="0" max="2000" step="10" value="0" aria-label="Light 8 turn-on lag" />
+                </label>
+              </fieldset>
+              <p class="hint">Run a sync test. Raise Audio delay until the light goes off as the beep ends, then raise that light's turn-on lag until it comes on as the beep starts. The light should then be on for the entire beep.</p>
+
+            </fieldset>
+            <div class="tweak-row">
+              <button id="save-timing" type="submit" class="primary" disabled>Save timing</button>
+              <button id="reload-timing" type="button" hidden>Retry loading timing</button>
+              <span id="timing-status" class="status" role="status" aria-live="polite">Loading timing…</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="design-view" class="app" hidden>
+        <aside class="library">
+          <div class="library-head">
+            <h2>Library</h2>
+            <button id="new-show" type="button">New</button>
+          </div>
+          <p class="hint">Saved carols stay here so you can run them again.</p>
+          <ul id="library-list"></ul>
+        </aside>
+
+        <main>
+          <section class="stage">
+            <div class="generation-settings">
+              <label class="generation-interval" for="generation-mode">Design mode
+                <select id="generation-mode">
+                  <option value="arranged">Beat and phrase</option>
+                  <option value="sound-groups">Sound groups</option>
+                </select>
+              </label>
+              <div class="generation-interval">
+                <label class="hint" for="generation-step">Minimum switching interval per light</label>
+                <select id="generation-step" aria-label="Minimum switching interval per light">
+              <option value="250" selected>250 ms · fast accents across lights</option>
+              <option value="500">500 ms · slower switching</option>
+              <option value="1000">1 second · relaxed</option>
+                </select>
+              </div>
+              <label class="performance-house generation-mirror"><input id="performance-mirror" type="checkbox" checked /> Mirror channels</label>
+              <label class="generation-slider">Smoothness
+                <input id="generation-smoothness" type="range" min="0" max="100" value="50" aria-label="Smoothness" />
+                <output id="generation-smoothness-readout" for="generation-smoothness">Balanced</output>
+              </label>
+              <label id="generation-follow-control" class="generation-slider">Follow
+                <input id="generation-follow" type="range" min="0" max="100" value="0" aria-label="Follow" />
+                <output id="generation-follow-readout" for="generation-follow">Drums</output>
+              </label>
+              <label class="generation-slider">Dwell
+                <input id="dwell" type="range" min="0" max="2000" step="10" value="0" aria-label="Dwell" />
+                <output id="dwell-readout" for="dwell">Off</output>
+              </label>
+              <button id="undo-dwell" type="button" class="ghost" hidden>Undo dwell</button>
+            </div>
+            <p id="arranged-generation-hint" class="hint">Smoothness holds notes longer. Follow moves the lights from the drums toward the vocal. Turn off Mirror channels for eight independent channels.</p>
+            <fieldset id="sound-groups" hidden>
+              <legend>Assign sounds to lights</legend>
+              <label id="auto-sound-groups-control" class="performance-house" hidden>
+                <input id="auto-sound-groups" type="checkbox" /> Fit frequency ranges to song
+              </label>
+              <label id="frequency-follow-control" class="generation-interval" hidden>Follow
+                <select id="frequency-follow" aria-describedby="frequency-follow-hint">
+                  <option value="automatic">Automatic</option>
+                  <option value="swells">Swells</option>
+                  <option value="lead">Lead</option>
+                  <option value="rhythm">Rhythm</option>
+                </select>
+              </label>
+              <p id="frequency-follow-hint" class="hint" hidden></p>
+              <div id="frequency-response-control" class="generation-slider" hidden>
+                <span aria-hidden="true">Attack</span>
+                <input id="frequency-response" type="range" min="0" max="100" value="50" aria-label="Attack to sustain" aria-describedby="frequency-response-hint" />
+                <span aria-hidden="true">Sustain</span>
+                <output id="frequency-response-readout" for="frequency-response">Balanced</output>
+              </div>
+              <p id="frequency-response-hint" class="hint" hidden>Move toward Attack for sharper flashes or Sustain for longer holds. Regenerate to apply the change.</p>
+              <div id="auto-assign-instruments-control" class="regenerate-row">
+                <button id="auto-assign-instruments" type="button" disabled>Auto-assign instruments</button>
+                <span class="hint">Drafts editable assignments from the song. Unused slots are set to Off.</span>
+              </div>
+              <div id="sound-channel-controls" class="sound-group-controls"></div>
+              <div id="sound-pair-controls" class="sound-group-controls" hidden></div>
+              <p id="sound-channel-hint" class="hint">Each light follows its own assignment. When several lights follow the same sound, they take turns.</p>
+              <p id="sound-pair-hint" class="hint" hidden>Both lights in a pair follow the same cue and switch together.</p>
+              <p id="pitched-sound-hint" class="hint">Piano, Celesta, Violin, and Melody follow pitched notes in the mix. Assign the same cue to more than one light or pair to catch faster notes.</p>
+              <ul id="auto-sound-group-picks" hidden aria-label="Automatically selected cues"></ul>
+              <p id="auto-sound-groups-hint" class="hint" hidden>Ranges follow the song’s spectrum. A light or pair may stay dark if its range lacks a distinct cue.</p>
+              <p class="hint">Cues follow sounds in the full mix. One sound can trigger more than one cue.</p>
+              <p class="hint">Choose Regenerate, then Play in Browser to try it. Undo regeneration restores the previous pattern. Save keeps the new one.</p>
+            </fieldset>
+            <p class="hint">Each light stays on and off for at least the selected interval. <span id="arranged-accent-hint">Fast accents rotate across lights, down to 125 ms apart at the 250 ms setting.</span> Dwell rewrites this song: short flashes last at least that long, and shorter gaps stay on. Saving stores the rewritten pulses. Undo works until you save.</p>
+            <div id="dropzone" class="dropzone" tabindex="0">
+              <p class="drop-title">Drop an MP3</p>
+              <p>Or <button id="browse" type="button" class="link">browse</button> for a carol. Build a show around beats, accents, and musical phrases.</p>
+              <input id="file-input" type="file" accept="audio/mpeg,.mp3" hidden />
+            </div>
+
+            <div id="editor" class="editor" hidden>
+              <div class="toolbar">
+                <div class="meta-fields">
+                  <input id="title" type="text" maxlength="120" aria-label="Song title" placeholder="Title" required />
+                  <input id="artist" type="text" maxlength="120" aria-label="Artist" placeholder="Artist" required />
+                </div>
+                <div id="play-split" class="play-split">
+                  <button id="play" type="button">Play</button>
+                  <button id="play-where" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="play-where-menu">
+                    <span id="play-where-label">Browser</span>
+                  </button>
+                  <div id="play-where-menu" class="play-where-menu" role="menu" hidden>
+                    <button type="button" role="menuitemradio" data-output="browser" aria-checked="true">
+                      Test in browser
+                      <small>Song and the eight bulbs stay on this page.</small>
+                    </button>
+                    <button type="button" role="menuitemradio" data-output="house" aria-checked="false">
+                      House lights
+                      <small>Send the song and the plugs to the laptop on the network.</small>
+                    </button>
+                    <button type="button" role="menuitemradio" data-output="photo" aria-checked="false">
+                      Preview the house
+                      <small>Your house photos and music, together on this computer.</small>
+                    </button>
+                  </div>
+                </div>
+                <span id="clock" class="clock">0:00 / 0:00</span>
+                <span id="tempo-readout" class="hint" hidden></span>
+                <span id="unsaved" class="unsaved" hidden>Unsaved</span>
+                <button id="save" type="button" class="primary">Save</button>
+              </div>
+
+              <div class="regenerate-row">
+                <button id="regenerate" type="button">Regenerate</button>
+                <button id="undo-regenerate" type="button" class="ghost" hidden>Undo regeneration</button>
+                <span class="hint">Rebuild this song’s pattern from its audio. Preview, then Save to keep it.</span>
+              </div>
+
+              <details id="performance-panel" class="performance-panel">
+                <summary>Play your own lights</summary>
+                <div class="performance-body">
+                <div class="regenerate-row">
+                  <button id="performance-record" type="button">Record take</button>
+                  <button id="performance-stop" type="button" disabled>Stop recording</button>
+                  <button id="performance-undo" type="button" class="ghost" hidden>Undo take</button>
+                </div>
+                <p class="hint">Drag across the waveform to re-record a section, or record a new pattern from the start of the song. Hold the displayed letter keys to keep their lights on; release to turn it off. Chords work too. The song plays in this browser.</p>
+                <p id="performance-mirror-hint" class="hint">Q W E R control pairs 1 + 8, 2 + 7, 3 + 6, 4 + 5.</p>
+                <div class="performance-keyboard" role="group" aria-label="Light performance keys">
+                  <button data-performance-key="0" type="button" aria-pressed="false" disabled><kbd>Q</kbd><span>Lights 1 + 8</span></button>
+                  <button data-performance-key="1" type="button" aria-pressed="false" disabled><kbd>W</kbd><span>Lights 2 + 7</span></button>
+                  <button data-performance-key="2" type="button" aria-pressed="false" disabled><kbd>E</kbd><span>Lights 3 + 6</span></button>
+                  <button data-performance-key="3" type="button" aria-pressed="false" disabled><kbd>R</kbd><span>Lights 4 + 5</span></button>
+                  <button data-performance-key="4" type="button" aria-pressed="false" disabled hidden><kbd>T</kbd><span>Light 5</span></button>
+                  <button data-performance-key="5" type="button" aria-pressed="false" disabled hidden><kbd>Y</kbd><span>Light 6</span></button>
+                  <button data-performance-key="6" type="button" aria-pressed="false" disabled hidden><kbd>U</kbd><span>Light 7</span></button>
+                  <button data-performance-key="7" type="button" aria-pressed="false" disabled hidden><kbd>I</kbd><span>Light 8</span></button>
+                </div>
+                <label class="performance-house"><input id="performance-house" type="checkbox" /> Send key presses to house lights while recording</label>
+                <p class="hint">Your tap durations are recorded as played. House lights have network delay and a 250 ms minimum switching interval. Monitoring takes control of the house playback.</p>
+                <p id="performance-status" class="hint" role="status" aria-live="polite">Record, preview, then Save to keep your take. Undo take restores the previous pattern.</p>
+                </div>
+              </details>
+
+              <section id="house-preview" class="house-preview" aria-label="Local house preview" hidden>
+                <div class="house-preview-heading"><strong>Preview the house</strong><span class="hint">Plays on this computer</span></div>
+                <canvas role="img" width="1440" height="1080" aria-label="House photo preview"></canvas>
+                <div class="house-preview-tools">
+                  <p class="hint" data-house-status role="status">Loading your house photos…</p>
+                  <button type="button" data-house-retry hidden>Retry photos</button>
+                  <button type="button" data-house-follow hidden>Follow song</button>
+                </div>
+                <div class="house-preview-channels" role="group" aria-label="Inspect channels while paused">
+                  <span class="hint">Inspect channels</span>
+                  <button type="button" data-house-channel="1" aria-label="Preview channel 1" aria-pressed="false">1</button>
+                  <button type="button" data-house-channel="2" aria-label="Preview channel 2" aria-pressed="false">2</button>
+                  <button type="button" data-house-channel="3" aria-label="Preview channel 3" aria-pressed="false">3</button>
+                  <button type="button" data-house-channel="4" aria-label="Preview channel 4" aria-pressed="false">4</button>
+                  <button type="button" data-house-channel="5" aria-label="Preview channel 5" aria-pressed="false">5</button>
+                  <button type="button" data-house-channel="6" aria-label="Preview channel 6" aria-pressed="false">6</button>
+                  <button type="button" data-house-channel="7" aria-label="Preview channel 7" aria-pressed="false">7</button>
+                  <button type="button" data-house-channel="8" aria-label="Preview channel 8" aria-pressed="false">8</button>
+                  <button type="button" data-house-all>All on</button>
+                  <button type="button" data-house-off>All off</button>
+                </div>
+              </section>
+              <div id="preview" class="preview" aria-label="Light preview">
+                <div class="section" data-channel="1"><span class="bulb"></span><span>1</span></div>
+                <div class="section" data-channel="2"><span class="bulb"></span><span>2</span></div>
+                <div class="section" data-channel="3"><span class="bulb"></span><span>3</span></div>
+                <div class="section" data-channel="4"><span class="bulb"></span><span>4</span></div>
+                <div class="section" data-channel="5"><span class="bulb"></span><span>5</span></div>
+                <div class="section" data-channel="6"><span class="bulb"></span><span>6</span></div>
+                <div class="section" data-channel="7"><span class="bulb"></span><span>7</span></div>
+                <div class="section" data-channel="8"><span class="bulb"></span><span>8</span></div>
+              </div>
+
+              <canvas id="waveform" class="waveform" aria-label="Waveform. Click to seek or drag to select a section."></canvas>
+              <div class="regenerate-row recording-selection" aria-label="Recording selection">
+                <span id="selection-readout" class="hint" role="status">Click to seek. Drag across the waveform to select a section to re-record.</span>
+                <button id="selection-record" type="button" hidden>Record selection</button>
+                <button id="selection-clear" type="button" class="ghost" hidden>Clear selection</button>
+              </div>
+              <canvas id="lanes" class="lanes" aria-label="Light lanes. Click a pulse to remove it, or empty space to add one."></canvas>
+              <p class="hint">Each lane is one light channel. Generated patterns follow the Mirror channels setting. Click a pulse to remove it, or an empty stretch to add one. Each lane marker is that light’s clock.</p>
+
+              <form id="tweak-form" class="tweak">
+                <label for="feedback">Tweak with a note</label>
+                <textarea id="feedback" rows="3" maxlength="2000" placeholder="Channel 4 is too busy in the middle. Make the highs blink less often."></textarea>
+                <div class="tweak-row">
+                  <button id="tweak" type="submit">Apply feedback</button>
+                  <span class="hint">Uses the AI provider from Intrastack Settings. Lane clicks work without it.</span>
+                </div>
+              </form>
+            </div>
+
+            <p id="status" class="status" role="status"></p>
+          </section>
+        </main>
+      </section>
+    </div>
+    <footer id="bottom-player" class="bottom-player" aria-label="Live song player" hidden>
+      <div class="player-inner">
+        <span class="record-icon" aria-hidden="true">♫</span>
+        <div class="player-track"><strong id="player-title"></strong><span id="player-artist"></span></div>
+        <button id="player-listen" class="primary" type="button">Listen live</button>
+        <div class="player-timeline"><span id="player-elapsed">0:00</span><progress id="player-progress" max="100" value="0" aria-label="Live song progress"></progress><span id="player-duration">0:00</span></div>
+      </div>
+    </footer>
+    <div id="lights-boot-modal" class="lights-boot-modal" role="dialog" aria-modal="true" aria-labelledby="lights-boot-title" aria-busy="true">
+      <div class="lights-boot-card">
+        <div class="lights-boot-bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="lights-boot-title" class="lights-boot-title">Checking lights…</p>
+        <p class="lights-boot-copy">Connecting to the house. Hang tight a moment.</p>
+      </div>
+    </div>
+    <audio id="audio" preload="auto"></audio>
+    <audio id="listen-audio" preload="auto"></audio>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

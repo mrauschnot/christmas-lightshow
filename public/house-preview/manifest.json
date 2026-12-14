@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "width": 1153,
+  "height": 868,
+  "background": "background.webp",
+  "channels": [
+    "channel-1.webp",
+    "channel-2.webp",
+    "channel-3.webp",
+    "channel-4.webp",
+    "channel-5.webp",
+    "channel-6.webp",
+    "channel-7.webp",
+    "channel-8.webp"
+  ]
+}
